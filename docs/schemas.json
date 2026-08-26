@@ -1,0 +1,131 @@
+{
+  "$defs": {
+    "requirement": {
+      "properties": {
+        "type": {
+          "enum": ["stakeholder_req", "system_req", "software_req", "hardware_req"]
+        }
+      }
+    },
+    "stakeholder-req": {"properties": {"type": {"const": "stakeholder_req"}}},
+    "system-req": {"properties": {"type": {"const": "system_req"}}},
+    "software-req": {"properties": {"type": {"const": "software_req"}}},
+    "hardware-req": {"properties": {"type": {"const": "hardware_req"}}},
+    "system-arch": {"properties": {"type": {"const": "system_arch"}}},
+    "software-arch": {"properties": {"type": {"const": "software_arch"}}},
+    "hardware-arch": {"properties": {"type": {"const": "hardware_arch"}}},
+    "verification": {"properties": {"type": {"const": "verification"}}},
+    "test-case": {"properties": {"type": {"const": "test_case"}}}
+  },
+  "schemas": [
+    {
+      "id": "required-metadata",
+      "severity": "violation",
+      "message": "Every A-SPICE artifact requires status, process, and owner metadata",
+      "validate": {
+        "local": {
+          "properties": {
+            "status": {"type": "string", "minLength": 1},
+            "aspice_process": {"type": "string", "minLength": 1},
+            "owner": {"type": "string", "minLength": 1}
+          },
+          "required": ["status", "aspice_process", "owner"]
+        }
+      }
+    },
+    {
+      "id": "stakeholder-requirement-taxonomy",
+      "severity": "violation",
+      "select": {"$ref": "#/$defs/stakeholder-req"},
+      "validate": {
+        "local": {
+          "properties": {
+            "id": {"pattern": "^STKH_[A-Z0-9_]+$"},
+            "aspice_process": {"const": "SYS.1"}
+          }
+        }
+      }
+    },
+    {
+      "id": "system-requirement-taxonomy",
+      "severity": "violation",
+      "select": {"$ref": "#/$defs/system-req"},
+      "validate": {
+        "local": {
+          "properties": {
+            "id": {"pattern": "^SYS_[A-Z0-9_]+$"},
+            "aspice_process": {"const": "SYS.2"}
+          }
+        }
+      }
+    },
+    {
+      "id": "software-requirement-taxonomy",
+      "severity": "violation",
+      "select": {"$ref": "#/$defs/software-req"},
+      "validate": {
+        "local": {
+          "properties": {
+            "id": {"pattern": "^SWE_[A-Z0-9_]+$"},
+            "aspice_process": {"const": "SWE.1"}
+          }
+        }
+      }
+    },
+    {
+      "id": "hardware-requirement-taxonomy",
+      "severity": "violation",
+      "select": {"$ref": "#/$defs/hardware-req"},
+      "validate": {
+        "local": {
+          "properties": {
+            "id": {"pattern": "^HWE_[A-Z0-9_]+$"},
+            "aspice_process": {"const": "HWE.1"}
+          }
+        }
+      }
+    },
+    {
+      "id": "system-requirement-source",
+      "severity": "violation",
+      "message": "A system requirement must derive from a stakeholder requirement",
+      "select": {"$ref": "#/$defs/system-req"},
+      "validate": {
+        "network": {
+          "derives": {
+            "contains": {"local": {"$ref": "#/$defs/stakeholder-req"}},
+            "minContains": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "software-requirement-source",
+      "severity": "violation",
+      "message": "A software requirement must derive from a system requirement",
+      "select": {"$ref": "#/$defs/software-req"},
+      "validate": {
+        "network": {
+          "derives": {
+            "contains": {"local": {"$ref": "#/$defs/system-req"}},
+            "minContains": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "hardware-requirement-source",
+      "severity": "violation",
+      "message": "A hardware requirement must derive from a system requirement",
+      "select": {"$ref": "#/$defs/hardware-req"},
+      "validate": {
+        "network": {
+          "derives": {
+            "contains": {"local": {"$ref": "#/$defs/system-req"}},
+            "minContains": 1
+          }
+        }
+      }
+    }
+  ]
+}

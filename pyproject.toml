@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aspice-requirements-docs"
+version = "0.1.0"
+description = "A-SPICE aligned requirements documentation built with Sphinx-Needs"
+requires-python = ">=3.11"
+dependencies = [
+    "furo>=2024.8.6",
+    "myst-parser>=4.0,<5",
+    "sphinx>=8.2,<9",
+    "sphinx-needs==8.3.1",
+]
